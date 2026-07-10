@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+/*
+ * HeaderKit design tokens (Tailwind v4, CSS-first).
+ *
+ * `@theme` registers colors so utilities are generated
+ * (e.g. `bg-brand-primary`, `text-text-secondary`, `border-border-default`).
+ * Business code should prefer the semantic colors below over the raw scale.
+ */
+@theme {
+  /* ---- Base palette: Midnight Indigo ---- */
+  --color-indigo-50: #f0effe;
+  --color-indigo-100: #dedcfc;
+  --color-indigo-200: #c3bffa;
+  --color-indigo-300: #9e98f3;
+  --color-indigo-400: #7269e8;
+  --color-indigo-500: #4a40d2;
+  --color-indigo-600: #3028b8;
+  --color-indigo-700: #1e19a2; /* 品牌主色 */
+  --color-indigo-800: #17147f;
+  --color-indigo-900: #11105c;
+  --color-indigo-950: #0b0a3d;
+
+  /* ---- Base palette: Dreamy Lavender ---- */
+  --color-lavender-50: #f8f6ff;
+  --color-lavender-100: #ebe8fb; /* 页面主背景 */
+  --color-lavender-200: #ded6fa;
+  --color-lavender-300: #ccbbf6; /* 品牌辅助色 */
+  --color-lavender-400: #af98ed;
+  --color-lavender-500: #9074de;
+  --color-lavender-600: #7358c4;
+  --color-lavender-700: #5841a0;
+  --color-lavender-800: #42327a;
+  --color-lavender-900: #2d2454;
+
+  /* ---- Base palette: Squirrel Orange ---- */
+  --color-orange-50: #fff8e6;
+  --color-orange-100: #ffecc0;
+  --color-orange-200: #ffda7a;
+  --color-orange-300: #ffc43d;
+  --color-orange-400: #fab20f; /* 主强调色 */
+  --color-orange-500: #e99800;
+  --color-orange-600: #c87900;
+  --color-orange-700: #9e5a00;
+  --color-orange-800: #754100;
+  --color-orange-900: #4d2a00;
+
+  /* ---- Base palette: Tennis Lime ---- */
+  --color-lime-50: #fafde6;
+  --color-lime-100: #f2f8a8;
+  --color-lime-200: #e8f05b;
+  --color-lime-300: #dce82b;
+  --color-lime-400: #d6e011; /* 点缀色 */
+  --color-lime-500: #b6c400;
+  --color-lime-600: #8d9b00;
+  --color-lime-700: #687300;
+  --color-lime-800: #495200;
+  --color-lime-900: #303800;
+
+  /* ---- Semantic: Brand ---- */
+  --color-brand-primary: var(--color-indigo-700);
+  --color-brand-secondary: var(--color-lavender-300);
+  --color-brand-accent: var(--color-orange-400);
+  --color-brand-highlight: var(--color-lime-400);
+
+  /* ---- Semantic: Background ---- */
+  --color-bg-canvas: #f3f1fc;
+  --color-bg-section: var(--color-lavender-100);
+  --color-bg-surface: #ffffff;
+  --color-bg-surface-hover: var(--color-lavender-50);
+  --color-bg-surface-pressed: var(--color-lavender-100);
+  --color-bg-inverse: var(--color-indigo-950);
+
+  /* ---- Semantic: Text ---- */
+  --color-text-primary: #11104c;
+  --color-text-secondary: #4f4b73;
+  --color-text-tertiary: #77728f;
+  --color-text-disabled: #aaa5b8;
+  --color-text-brand: var(--color-indigo-700);
+  --color-text-inverse: #ffffff;
+
+  /* ---- Semantic: Border ---- */
+  --color-border-subtle: #e5e1f2;
+  --color-border-default: #cec8e1;
+  --color-border-strong: #a8a0c2;
+  --color-border-brand: var(--color-indigo-700);
+
+  /* ---- Semantic: Interaction ---- */
+  --color-link-default: var(--color-indigo-700);
+  --color-link-hover: var(--color-indigo-500);
+  --color-link-pressed: var(--color-indigo-900);
+
+  --color-focus-ring: var(--color-indigo-400);
+  --color-focus-ring-soft: rgb(114 105 232 / 28%);
+
+  --color-overlay: rgb(11 10 61 / 56%);
+
+  /* ---- Status (also exposed as utilities) ---- */
+  --color-status-info-bg: var(--color-lavender-100);
+  --color-status-info-border: var(--color-lavender-400);
+  --color-status-info-icon: var(--color-indigo-600);
+  --color-status-info-text: var(--color-indigo-900);
+
+  --color-status-success-bg: #f4f8d7;
+  --color-status-success-border: #b6c94e;
+  --color-status-success-icon: #687800;
+  --color-status-success-text: #3f4b00;
+
+  --color-status-warning-bg: var(--color-orange-50);
+  --color-status-warning-border: var(--color-orange-300);
+  --color-status-warning-icon: var(--color-orange-600);
+  --color-status-warning-text: var(--color-orange-800);
+
+  /* Danger：品牌体系之外的必要功能色 */
+  --color-status-danger-bg: #fff0f4;
+  --color-status-danger-border: #f0a5ba;
+  --color-status-danger-icon: #c63764;
+  --color-status-danger-text: #7a1635;
+
+  /* ---- The four core brand values ---- */
+  --color-brand-midnight: #1e19a2;
+  --color-brand-lavender: #ccbbf6;
+  --color-brand-orange: #fab20f;
+  --color-brand-lime: #d6e011;
+}
+
+/*
+ * Component-level tokens. These are not color utilities; use them from
+ * component CSS or inline styles via `var(--button-primary-bg)` etc.
+ *
+ * 文字颜色约定：靛蓝按钮用白字；紫色/橙色/黄绿色按钮用深靛蓝字，
+ * 不要在橙色、黄绿色、浅紫色上使用白字（对比度不足）。
+ */
+:root {
+  /* Buttons: Primary */
+  --button-primary-bg: var(--color-indigo-700);
+  --button-primary-bg-hover: var(--color-indigo-800);
+  --button-primary-bg-active: var(--color-indigo-900);
+  --button-primary-text: #ffffff;
+  --button-primary-border: transparent;
+
+  /* Buttons: Secondary */
+  --button-secondary-bg: var(--color-lavender-300);
+  --button-secondary-bg-hover: var(--color-lavender-400);
+  --button-secondary-bg-active: var(--color-lavender-500);
+  --button-secondary-text: var(--color-indigo-700);
+  --button-secondary-border: transparent;
+
+  /* Buttons: Accent CTA */
+  --button-accent-bg: var(--color-orange-400);
+  --button-accent-bg-hover: var(--color-orange-500);
+  --button-accent-bg-active: var(--color-orange-600);
+  --button-accent-text: var(--color-indigo-700);
+  --button-accent-border: transparent;
+
+  /* Buttons: Highlight */
+  --button-highlight-bg: var(--color-lime-400);
+  --button-highlight-bg-hover: var(--color-lime-500);
+  --button-highlight-bg-active: var(--color-lime-600);
+  --button-highlight-text: var(--color-indigo-700);
+  --button-highlight-border: transparent;
+
+  /* Buttons: Outline */
+  --button-outline-bg: transparent;
+  --button-outline-bg-hover: var(--color-lavender-100);
+  --button-outline-bg-active: var(--color-lavender-200);
+  --button-outline-text: var(--color-indigo-700);
+  --button-outline-border: var(--color-indigo-700);
+
+  /* Buttons: Ghost */
+  --button-ghost-bg: transparent;
+  --button-ghost-bg-hover: var(--color-lavender-100);
+  --button-ghost-bg-active: var(--color-lavender-200);
+  --button-ghost-text: var(--color-indigo-700);
+
+  /* Buttons: Disabled */
+  --button-disabled-bg: #ddd9e9;
+  --button-disabled-text: #9993aa;
+  --button-disabled-border: transparent;
+
+  /* Toast */
+  --toast-info-bg: var(--color-status-info-bg);
+  --toast-success-bg: var(--color-status-success-bg);
+  --toast-warning-bg: var(--color-status-warning-bg);
+  --toast-danger-bg: var(--color-status-danger-bg);
+
+  /* Alert */
+  --alert-info-bg: var(--color-status-info-bg);
+  --alert-success-bg: var(--color-status-success-bg);
+  --alert-warning-bg: var(--color-status-warning-bg);
+  --alert-danger-bg: var(--color-status-danger-bg);
+
+  /* Form & selection */
+  --input-bg: #ffffff;
+  --input-bg-disabled: #f0eef5;
+  --input-border: #c9c3db;
+  --input-border-hover: #9d95b8;
+  --input-border-focus: var(--color-indigo-600);
+  --input-border-error: #c63764;
+  --input-text: var(--color-text-primary);
+  --input-placeholder: #8c869f;
+
+  --selection-bg: var(--color-lavender-300);
+  --selection-text: var(--color-indigo-950);
+
+  --checkbox-bg-checked: var(--color-indigo-700);
+  --checkbox-icon-checked: #ffffff;
+
+  --switch-track-off: #c9c3db;
+  --switch-track-on: var(--color-indigo-700);
+
+  /* Tags */
+  --tag-neutral-bg: var(--color-lavender-100);
+  --tag-neutral-text: var(--color-indigo-800);
+  --tag-brand-bg: var(--color-lavender-300);
+  --tag-brand-text: var(--color-indigo-800);
+  --tag-accent-bg: var(--color-orange-200);
+  --tag-accent-text: var(--color-orange-900);
+  --tag-highlight-bg: var(--color-lime-200);
+  --tag-highlight-text: var(--color-lime-900);
+}
+
+/* ---- Base ---- */
+:root {
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  width: 760px;
+  min-height: 520px;
+  margin: 0;
+}
+
+#root {
+  min-height: 520px;
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
