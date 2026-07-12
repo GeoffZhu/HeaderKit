@@ -1,6 +1,6 @@
 {
   "name": "headerkit",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "A WXT browser extension for working with HTTP headers.",
