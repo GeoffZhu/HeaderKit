@@ -1,5 +1,7 @@
 # HeaderKit CLI
 
+<p><a href="./README.zh-CN.md">简体中文</a></p>
+
 A full-featured command-line client for the [HeaderKit](../) browser extension.
 It lets you create, read, and modify Profiles from a terminal by pairing with a
 running extension over a local WebSocket — HeaderKit's **Agent Mode**
