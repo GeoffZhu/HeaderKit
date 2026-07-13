@@ -11,6 +11,10 @@
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6.svg" />
   </p>
 
+  <p>
+    <a href="https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb">从 Chrome Web Store 安装</a>
+  </p>
+
   <p><a href="./README.md">English</a></p>
 </div>
 
@@ -54,10 +58,16 @@ HeaderKit 是一个轻量、注重隐私的 ModHeader 替代品。它可以设�
 | Chrome / Edge  | 主要目标（MV3）    | `declarativeNetRequest`（DNR）    |
 | Firefox        | 次要目标           | `webRequest`（能力可能有差异）    |
 
-> 由于 Chrome/Edge 使用 DNR，少数受严格管控的 header 可能会静默失效，且无法在请求时
-> 读取 header 的原始值——这与 ModHeader 在 MV3 下的限制相同。
 
-## 快速开始
+
+
+## 安装
+
+可直接从 [Chrome Web Store](https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb)
+安装 HeaderKit。
+
+
+## 开发
 
 ### 环境要求
 

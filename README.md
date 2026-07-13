@@ -11,6 +11,10 @@
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6.svg" />
   </p>
 
+  <p>
+    <a href="https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb">Install from Chrome Web Store</a>
+  </p>
+
   <p><a href="./README.zh-CN.md">简体中文</a></p>
 </div>
 
@@ -58,18 +62,19 @@ no telemetry.
 | Chrome / Edge  | Primary target (MV3) | `declarativeNetRequest` (DNR)   |
 | Firefox        | Secondary target     | `webRequest` (capability may differ) |
 
-> Because Chrome/Edge use DNR, a few tightly-controlled headers may silently
-> fail and header values cannot be read at request time — the same constraints
-> ModHeader has under MV3.
+## Installation
 
-## Getting started
+Install HeaderKit directly from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb).
+
+## Development
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 18+ and npm
 - Chrome, Edge, or Firefox
 
-### Install
+### Install dependencies
 
 ```bash
 npm install
