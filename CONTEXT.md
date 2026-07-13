@@ -94,3 +94,19 @@ toolbar popup. It is the same interface at a larger size — not a separate
 settings page with different features. All editing, filtering, and
 import/export happen in this single shared UI regardless of how it is shown.
 
+### HeaderKit CLI
+A standalone command-line tool, installed and run outside the browser, that can
+create, read, and modify Profiles. Because a CLI process cannot reach
+`chrome.storage.local` directly, it never edits extension state on its own; it
+only takes effect while paired with a running extension through Agent Mode.
+
+### Agent Mode
+An opt-in mode, toggled explicitly from the HeaderKit UI, in which the extension
+connects out to a local service started by the HeaderKit CLI so the CLI can read
+and modify Profiles from outside the browser. The extension is always the party
+that initiates the connection — a browser extension cannot accept inbound
+connections — so nothing external can reach HeaderKit unless the user has turned
+Agent Mode on. It is off by default, and the connection lives only while it is
+enabled. Profile changes the CLI makes while paired land in
+`chrome.storage.local` and Reconcile exactly as if they had been made in the UI.
+

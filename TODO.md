@@ -1,7 +1,5 @@
 # HeaderKit — 第一阶段范围（grilling 共识 2026-07-10）
 
-目标：与 ModHeader **本地功能完全一致**。术语见 `CONTEXT.md`，关键取舍见 `docs/adr/`。
-
 ## 第一阶段做
 
 - **平台**：Chrome/Edge MV3 (DNR) 优先；Firefox 次要目标，接受能力差异。
@@ -36,5 +34,4 @@
 
 ## 实现阶段待办
 
-- 拿到几个真实 ModHeader 导出样本，对齐 ModHeader Format 的 import 翻译层。
 - 为 Firefox（webRequest）能力差异补一条 ADR 或在 CONTEXT 说明取舍边界。

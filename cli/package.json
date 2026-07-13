@@ -1,0 +1,32 @@
+{
+  "name": "headerkit",
+  "version": "1.0.0",
+  "description": "Full-featured command-line client for the HeaderKit browser extension (Agent Mode).",
+  "license": "MIT",
+  "author": "GeoffZhu <geoffzhu1992@gmail.com>",
+  "type": "module",
+  "bin": {
+    "headerkit": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node18 --format=esm --packages=external --banner:js=\"#!/usr/bin/env node\" --outfile=dist/index.js",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.10",
+    "@types/ws": "^8.5.12",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.23.1",
+    "typescript": "^5.8.3"
+  }
+}

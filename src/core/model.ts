@@ -1,4 +1,4 @@
-import { Browser } from 'wxt/browser';
+import type { Browser } from 'wxt/browser';
 
 export type HeaderAction = 'set' | 'append' | 'remove';
 

@@ -1,7 +1,8 @@
 import { browser } from 'wxt/browser';
 import { sync } from '@/src/core/sync';
-import { loadState, saveProfiles } from '@/src/core/storage';
+import { AGENT_STATUS_KEY, loadState, saveProfiles } from '@/src/core/storage';
 import { refreshWindowFilters } from '@/src/core/profile-ops';
+import { initAgentClient } from '@/src/core/agent-connection';
 
 /**
  * The background reconciles DNR rules from stored Profile data (the source of
@@ -48,7 +49,13 @@ export default defineBackground(() => {
 
   browser.runtime.onInstalled.addListener(reconcileAndBadge);
   browser.runtime.onStartup.addListener(reconcileAndBadge);
-  browser.storage.local.onChanged.addListener(reconcileAndBadge);
+  browser.storage.local.onChanged.addListener((changes) => {
+    // The agent connection status is a UI-only signal; reconciling DNR rules on
+    // every connect/reconnect tick would be wasteful, so ignore lone status pings.
+    const keys = Object.keys(changes);
+    if (keys.length === 1 && keys[0] === AGENT_STATUS_KEY) return;
+    void reconcileAndBadge();
+  });
   // A tab-filtered profile is bound to a live tab; when it closes, re-reconcile
   // so the badge reflects that its session rules no longer match (ADR-0004).
   browser.tabs.onRemoved.addListener(() => {
@@ -64,6 +71,9 @@ export default defineBackground(() => {
   // including rebuilding non-persistent session rules for tab/window filters.
   void refreshWindows();
   void reconcileAndBadge();
+
+  // Reconnect Agent Mode (if the user left it enabled) whenever the worker wakes.
+  void initAgentClient();
 });
 
 async function updateBadge(activeCount: number): Promise<void> {

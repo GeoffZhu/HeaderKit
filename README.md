@@ -51,7 +51,6 @@ no telemetry.
 - **Three-level switches** — a global pause, per-profile toggles, and per-rule
   toggles. A rule is only compiled when all three are enabled.
 - **Import / export** — export/import HeaderKit's native JSON format, and import
-  existing **ModHeader** exports for easy migration.
 - **Toolbar feedback** — a global pause switch plus a badge showing the number of
   active rules.
 - **One shared UI** — the same React interface as a toolbar popup or a full

@@ -4,5 +4,6 @@
     "allowSyntheticDefaultImports": true,
     "jsx": "react-jsx",
     "strict": true
-  }
+  },
+  "exclude": ["node_modules", ".output", "cli"]
 }

@@ -6,7 +6,6 @@ import {
   Cookie,
   CornerDownRight,
   Filter,
-  Maximize2,
   MonitorSmartphone,
   Pause,
   Play,
@@ -43,7 +42,6 @@ interface ProfilePaneProps {
   profile: Profile;
   onChange: (profile: Profile) => void;
   onRemove: () => void;
-  onOpenInTab: () => void;
   onBindTab: () => void;
   onBindWindow: () => void;
   globalPaused: boolean;
@@ -80,7 +78,6 @@ export function ProfilePane({
   profile,
   onChange,
   onRemove,
-  onOpenInTab,
   onBindTab,
   onBindWindow,
   globalPaused,
@@ -148,9 +145,6 @@ export function ProfilePane({
             onClick={onTogglePause}
           >
             {globalPaused ? <Play size={16} /> : <Pause size={16} />}
-          </ToolbarButton>
-          <ToolbarButton label="Open HeaderKit in a full browser tab" onClick={onOpenInTab}>
-            <Maximize2 size={15} />
           </ToolbarButton>
           <ToolbarButton label="Delete this profile and all its rules" onClick={onRemove}>
             <Trash2 size={15} />

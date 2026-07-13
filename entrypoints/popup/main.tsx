@@ -1,13 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { browser } from 'wxt/browser';
-import { Download, Plus, Upload } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Download,
+  Loader2,
+  Plus,
+  Terminal,
+  Upload,
+  X,
+} from 'lucide-react';
 import './style.css';
 import { ProfilePane } from './ProfileCard';
 import { useHeaderKit } from './useHeaderKit';
 import { addProfile, removeProfile, updateProfile, withFreshIds } from '@/src/core/profile-ops';
 import { exportNative, importNative } from '@/src/core/native-format';
 import { importExternal } from '@/src/core/external-format';
+import {
+  DEFAULT_AGENT_PORT,
+  loadAgentSettings,
+  loadAgentStatus,
+  saveAgentSettings,
+} from '@/src/core/storage';
+import type { AgentStatus } from '@/src/core/storage';
 import type { Profile } from '@/src/core/model';
 
 function App() {
@@ -24,10 +40,6 @@ function App() {
   }, [profiles, selectedId]);
 
   const selected = profiles.find((p) => p.id === selectedId) ?? null;
-
-  const openInTab = () => {
-    void browser.tabs.create({ url: browser.runtime.getURL('/popup.html') });
-  };
 
   const bindTab = async (profile: Profile) => {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -126,7 +138,6 @@ function App() {
               profile={selected}
               onChange={(next) => commitProfiles(updateProfile(profiles, selected.id, () => next))}
               onRemove={() => commitProfiles(removeProfile(profiles, selected.id))}
-              onOpenInTab={openInTab}
               onBindTab={() => void bindTab(selected)}
               onBindWindow={() => void bindWindow(selected)}
               globalPaused={globalPaused}
@@ -153,15 +164,16 @@ function App() {
         </div>
 
         {/* Bottom action bar */}
-        <div className="flex items-center gap-2 border-t border-border-default bg-bg-surface px-4 py-2.5">
+        <div className="flex items-center gap-2 border-t border-border-default bg-bg-surface px-4 py-1.5">
           <button
             type="button"
             onClick={handleAddProfile}
-            className="flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--button-primary-bg)] px-3.5 text-sm font-semibold text-white transition hover:bg-[var(--button-primary-bg-hover)] active:bg-[var(--button-primary-bg-active)]"
+            className="flex min-h-8 items-center gap-1.5 rounded-lg bg-[var(--button-primary-bg)] px-3 text-[13px] font-semibold text-white transition hover:bg-[var(--button-primary-bg-hover)] active:bg-[var(--button-primary-bg-active)]"
           >
-            <Plus size={16} /> Profile
+            <Plus size={15} /> Profile
           </button>
           <div className="flex-1" />
+          <AgentToggle />
           <SecondaryButton onClick={handleExport} icon={<Download size={15} />}>
             Export
           </SecondaryButton>
@@ -185,6 +197,155 @@ function App() {
   );
 }
 
+/** Where the CLI install & usage docs live on GitHub. */
+const CLI_DOCS_URL = 'https://github.com/GeoffZhu/HeaderKit/tree/main/cli#readme';
+
+/** Opt-in switch that lets the HeaderKit CLI edit profiles over a local
+ * WebSocket (Agent Mode, ADR-0006). Flipping it only writes the intent to
+ * storage; the background service worker is what actually holds the connection,
+ * since the popup can close at any time. */
+function AgentToggle() {
+  const [enabled, setEnabled] = useState(false);
+  const [status, setStatus] = useState<AgentStatus>('disconnected');
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () =>
+      Promise.all([loadAgentSettings(), loadAgentStatus()]).then(([settings, agentStatus]) => {
+        if (!active) return;
+        setEnabled(settings.enabled);
+        setStatus(agentStatus);
+      });
+    void refresh();
+    browser.storage.local.onChanged.addListener(refresh);
+    return () => {
+      active = false;
+      browser.storage.local.onChanged.removeListener(refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [open]);
+
+  const toggle = () => {
+    const next = !enabled;
+    setEnabled(next);
+    // The background worker owns the socket; turning off is immediate, turning
+    // on starts a "connecting" handshake it reports back through storage.
+    setStatus(next ? 'connecting' : 'disconnected');
+    // Opening the connection is exactly when the user needs to know to start the
+    // CLI, so surface the guidance panel automatically; closing it hides it.
+    setOpen(next);
+    // The port isn't user-editable yet, so always pair on the current default.
+    void saveAgentSettings({ enabled: next, port: DEFAULT_AGENT_PORT });
+  };
+
+  const connected = enabled && status === 'connected';
+  const connecting = enabled && status !== 'connected';
+
+  const label = connected ? 'CLI Connected' : connecting ? 'Connecting…' : 'Connect CLI';
+  const title = connected
+    ? `CLI connected — the HeaderKit CLI can manage all your profiles over 127.0.0.1:${DEFAULT_AGENT_PORT}`
+    : connecting
+      ? `Waiting for the HeaderKit CLI on 127.0.0.1:${DEFAULT_AGENT_PORT} — start it to finish connecting`
+      : 'Turn on the CLI connection so the HeaderKit CLI can create, read, and edit all your profiles';
+
+  const tone = connected
+    ? 'border-[#16c060] bg-[#16c060]/10 text-[#0e8f47]'
+    : connecting
+      ? 'border-[#d9822b] bg-[#d9822b]/10 text-[#b26a1f]'
+      : 'border-[var(--button-outline-border)] text-[var(--button-outline-text)] hover:bg-[var(--button-outline-bg-hover)]';
+
+  return (
+    <div ref={ref} className="relative flex">
+      <button
+        type="button"
+        onClick={toggle}
+        title={title}
+        className={`flex min-h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition ${tone}`}
+      >
+        {connecting ? <Loader2 size={15} className="animate-spin" /> : <Terminal size={15} />}
+        {label}
+      </button>
+      {open && <AgentHint connected={connected} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** Guidance panel shown while the CLI connection is opening (or just opened).
+ * It spells out the one action the user still has to take — start the CLI in a
+ * terminal — and what they get once paired, plus a link to the install docs. */
+function AgentHint({ connected, onClose }: { connected: boolean; onClose: () => void }) {
+  return (
+    <div className="absolute bottom-full right-0 z-30 mb-2 w-72 overflow-hidden rounded-lg border border-border-subtle bg-bg-surface shadow-xl">
+      <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
+        {connected ? (
+          <CheckCircle2 size={15} className="text-[#0e8f47]" />
+        ) : (
+          <Loader2 size={15} className="animate-spin text-[#b26a1f]" />
+        )}
+        <span className="text-[13px] font-bold text-text-primary">
+          {connected ? 'CLI connected' : 'Waiting for the HeaderKit CLI'}
+        </span>
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onClose}
+          className="ml-auto -mr-1 flex h-6 w-6 items-center justify-center rounded-md text-text-tertiary transition hover:bg-bg-section hover:text-text-primary"
+        >
+          <X size={14} />
+        </button>
+      </div>
+
+      <div className="px-3 py-2.5">
+        {connected ? (
+          <p className="text-[12px] leading-relaxed text-text-secondary">
+            Your terminal is now paired. The HeaderKit CLI can create, read, and
+            edit <strong className="font-semibold text-text-primary">all your profiles</strong> —
+            every change shows up here instantly.
+          </p>
+        ) : (
+          <>
+            <p className="text-[12px] leading-relaxed text-text-secondary">
+              Start the HeaderKit CLI in a terminal to finish connecting. Once it
+              is running, your terminal can{' '}
+              <strong className="font-semibold text-text-primary">
+                control HeaderKit — create, read, and edit all your profiles
+              </strong>
+              .
+            </p>
+            <div className="mt-2 rounded-md bg-bg-section px-2.5 py-1.5 font-mono text-[12px] text-text-primary">
+              npx headerkit
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-text-tertiary">
+              Listening on 127.0.0.1:{DEFAULT_AGENT_PORT}. This browser connects
+              out to it — nothing else can reach HeaderKit.
+            </p>
+          </>
+        )}
+
+        <a
+          href={CLI_DOCS_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-brand-primary transition hover:underline"
+        >
+          <BookOpen size={13} />
+          Install &amp; docs on GitHub
+        </a>
+      </div>
+    </div>
+  );
+}
+
 function SecondaryButton({
   children,
   icon,
@@ -198,7 +359,7 @@ function SecondaryButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--button-outline-border)] px-3 text-sm font-semibold text-[var(--button-outline-text)] transition hover:bg-[var(--button-outline-bg-hover)]"
+      className="flex min-h-8 items-center gap-1.5 rounded-lg border border-[var(--button-outline-border)] px-3 text-[13px] font-semibold text-[var(--button-outline-text)] transition hover:bg-[var(--button-outline-bg-hover)]"
     >
       {icon}
       {children}
