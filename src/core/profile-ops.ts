@@ -48,6 +48,22 @@ export function addProfile(profiles: Profile[]): Profile[] {
   return [...profiles, newProfile(profiles.length)];
 }
 
+/**
+ * Returns a copy of the profile with a freshly minted identity — a new profile
+ * id and new rule ids. Import always appends *independent* profiles, so an
+ * imported profile must never reuse an existing profile's id: duplicate ids make
+ * React list keys collide and make id-keyed edits/removals (`updateProfile`,
+ * `removeProfile`, `updateRule`) hit every profile sharing that id. Re-importing
+ * an exported file, or importing the same file twice, is the common trigger.
+ */
+export function withFreshIds(profile: Profile): Profile {
+  return {
+    ...profile,
+    id: uid('profile'),
+    rules: profile.rules.map((rule) => ({ ...rule, id: uid('rule') })),
+  };
+}
+
 export function removeProfile(profiles: Profile[], id: string): Profile[] {
   return profiles.filter((p) => p.id !== id);
 }

@@ -12,6 +12,7 @@ import {
   Play,
   Plus,
   Power,
+  Regex,
   RefreshCw,
   AppWindow,
   Trash2,
@@ -508,42 +509,54 @@ function UrlFilters({
 
   return (
     <>
-      {filters.map((filter, index) => (
-        <div key={index} className="group flex items-center gap-2 rounded-lg px-1 py-1 transition hover:bg-bg-section">
-          <select
-            className={smallSelect}
-            value={filter.direction}
-            onChange={(e) => update(index, { direction: e.target.value as UrlFilter['direction'] })}
-            aria-label="Filter direction"
-          >
-            <option value="include">Include</option>
-            <option value="exclude">Exclude</option>
-          </select>
-          <select
-            className={smallSelect}
-            value={filter.mode}
-            onChange={(e) => update(index, { mode: e.target.value as UrlFilter['mode'] })}
-            aria-label="Filter mode"
-          >
-            <option value="wildcard">Wildcard</option>
-            <option value="regex">Regex</option>
-          </select>
-          <input
-            className={`${cell} flex-1`}
-            placeholder="*://*.example.com/*"
-            value={filter.pattern}
-            onChange={(e) => update(index, { pattern: e.target.value })}
-          />
-          <button
-            type="button"
-            onClick={() => onChange(filters.filter((_, i) => i !== index))}
-            className="shrink-0 rounded-md p-1.5 text-text-tertiary opacity-0 transition hover:bg-[var(--color-status-danger-bg)] hover:text-[var(--color-status-danger-icon)] group-hover:opacity-100"
-            aria-label="Remove filter"
-          >
-            <Trash2 size={15} />
-          </button>
-        </div>
-      ))}
+      {filters.map((filter, index) => {
+        const isRegex = filter.mode === 'regex';
+        return (
+          <div key={index} className="group flex items-center gap-2 rounded-lg px-1 py-1 transition hover:bg-bg-section">
+            <select
+              className={smallSelect}
+              value={filter.direction}
+              onChange={(e) => update(index, { direction: e.target.value as UrlFilter['direction'] })}
+              aria-label="Filter direction"
+            >
+              <option value="include">Include</option>
+              <option value="exclude">Exclude</option>
+            </select>
+            <input
+              className={`${cell} flex-1`}
+              placeholder={isRegex ? '^https://api\\.example\\.com/' : 'example.com  or  example.com/api/*'}
+              value={filter.pattern}
+              onChange={(e) => update(index, { pattern: e.target.value })}
+            />
+            <button
+              type="button"
+              onClick={() => update(index, { mode: isRegex ? 'wildcard' : 'regex' })}
+              aria-pressed={isRegex}
+              aria-label="Use regular expression"
+              title="Match with a regular expression"
+              className={`shrink-0 rounded-md p-1.5 transition ${
+                isRegex
+                  ? 'bg-bg-section text-brand-primary'
+                  : 'text-text-tertiary opacity-0 hover:bg-bg-surface hover:text-text-secondary group-hover:opacity-100'
+              }`}
+            >
+              <Regex size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange(filters.filter((_, i) => i !== index))}
+              className="shrink-0 rounded-md p-1.5 text-text-tertiary opacity-0 transition hover:bg-[var(--color-status-danger-bg)] hover:text-[var(--color-status-danger-icon)] group-hover:opacity-100"
+              aria-label="Remove filter"
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+        );
+      })}
+      <p className="px-1 pt-0.5 text-[12px] leading-snug text-text-tertiary">
+        Enter a domain (subdomains included) or a URL with <code className="font-mono">*</code> wildcards. Toggle{' '}
+        <Regex size={12} className="inline align-[-2px]" /> for a regular expression.
+      </p>
       <AddRow
         label="Add URL filter"
         onClick={() => onChange([...filters, { mode: 'wildcard', direction: 'include', pattern: '' }])}

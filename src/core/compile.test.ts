@@ -106,7 +106,7 @@ describe('compile', () => {
     ]);
   });
 
-  it('applies a wildcard include URL filter as the condition urlFilter', () => {
+  it('passes a URL-style wildcard include filter through as the condition urlFilter', () => {
     const profile = makeProfile({
       urlFilters: [{ mode: 'wildcard', direction: 'include', pattern: '*://*.example.com/*' }],
     });
@@ -114,6 +114,26 @@ describe('compile', () => {
     const dnrRules = compile([profile], false);
 
     expect(dnrRules[0].condition.urlFilter).toBe('*://*.example.com/*');
+  });
+
+  it('translates a bare-domain wildcard include filter into a subdomain-matching urlFilter', () => {
+    const profile = makeProfile({
+      urlFilters: [{ mode: 'wildcard', direction: 'include', pattern: 'example.com' }],
+    });
+
+    const dnrRules = compile([profile], false);
+
+    expect(dnrRules[0].condition.urlFilter).toBe('||example.com^');
+  });
+
+  it('treats a leading "*." bare domain the same as the apex domain', () => {
+    const profile = makeProfile({
+      urlFilters: [{ mode: 'wildcard', direction: 'include', pattern: '*.example.com' }],
+    });
+
+    const dnrRules = compile([profile], false);
+
+    expect(dnrRules[0].condition.urlFilter).toBe('||example.com^');
   });
 
   it('applies a regex include URL filter as regexFilter, not urlFilter', () => {

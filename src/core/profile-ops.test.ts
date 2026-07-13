@@ -9,6 +9,7 @@ import {
   removeProfile,
   removeSection,
   updateProfile,
+  withFreshIds,
 } from './profile-ops';
 import type { Profile } from './model';
 
@@ -42,6 +43,29 @@ describe('profile operations', () => {
 
     expect(next).toHaveLength(1);
     expect(next[0].id).toBe(list[1].id);
+  });
+
+  it('mints a fresh profile id and rule ids so an imported copy never collides', () => {
+    const source = newProfile();
+    const copy = withFreshIds(source);
+
+    expect(copy.id).not.toBe(source.id);
+    expect(copy.rules[0].id).not.toBe(source.rules[0].id);
+    // Everything else is preserved so the import is a faithful copy.
+    expect(copy.name).toBe(source.name);
+    expect(copy.rules[0].type).toBe(source.rules[0].type);
+    expect(copy.rules).toHaveLength(source.rules.length);
+  });
+
+  it('keeps id-keyed edits on an imported copy from touching its source', () => {
+    const source = newProfile();
+    const copy = withFreshIds(source);
+    const list = [source, copy];
+
+    const next = updateProfile(list, copy.id, (p) => ({ ...p, name: 'Renamed copy' }));
+
+    expect(next.find((p) => p.id === copy.id)?.name).toBe('Renamed copy');
+    expect(next.find((p) => p.id === source.id)?.name).toBe(source.name);
   });
 
   it('updates a profile by id without touching others', () => {

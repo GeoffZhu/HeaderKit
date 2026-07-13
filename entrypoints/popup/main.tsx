@@ -5,7 +5,7 @@ import { Download, Plus, Upload } from 'lucide-react';
 import './style.css';
 import { ProfilePane } from './ProfileCard';
 import { useHeaderKit } from './useHeaderKit';
-import { addProfile, removeProfile, updateProfile } from '@/src/core/profile-ops';
+import { addProfile, removeProfile, updateProfile, withFreshIds } from '@/src/core/profile-ops';
 import { exportNative, importNative } from '@/src/core/native-format';
 import { importExternal } from '@/src/core/external-format';
 import type { Profile } from '@/src/core/model';
@@ -207,13 +207,17 @@ function SecondaryButton({
 }
 
 /** Tries the Native Format first, then falls back to the external product's
- * format (ADR-0002). */
+ * format (ADR-0002). Every imported profile gets a fresh identity so importing
+ * always appends independent profiles that can't collide with existing ones —
+ * e.g. re-importing a file exported from this same instance. */
 function parseImport(text: string): Profile[] {
+  let parsed: Profile[];
   try {
-    return importNative(text);
+    parsed = importNative(text);
   } catch {
-    return importExternal(text);
+    parsed = importExternal(text);
   }
+  return parsed.map(withFreshIds);
 }
 
 const root = document.getElementById('root');

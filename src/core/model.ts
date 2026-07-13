@@ -35,6 +35,13 @@ export type RequestHeaderRule = HeaderRule;
 export type Rule = HeaderRule | CookieRule | RedirectRule;
 
 export interface UrlFilter {
+  /**
+   * `wildcard` is the friendly default: users type a bare domain (matched with
+   * its subdomains) or a URL with `*` globs, and the compiler bridges it to DNR's
+   * `urlFilter` syntax (see `friendlyUrlFilter` in compile.ts). `regex` is the
+   * advanced escape hatch that passes a raw RE2 pattern to DNR's `regexFilter`,
+   * and is required for regex-substitution redirects.
+   */
   mode: 'wildcard' | 'regex';
   direction: 'include' | 'exclude';
   pattern: string;

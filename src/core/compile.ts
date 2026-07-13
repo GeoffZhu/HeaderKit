@@ -213,10 +213,30 @@ function hashId(key: string): number {
   return (hash >>> 0) % 0x7fffffff || 1;
 }
 
+/**
+ * Translates a user-friendly URL Filter pattern (the non-regex mode) into a DNR
+ * `urlFilter`. Users think in domains and `*` globs, not DNR's anchor syntax
+ * (`||`, `^`, `|`), so we bridge the two:
+ *  - A bare host like `example.com` (or `*.example.com`, the way people habitually
+ *    write it) matches that domain and all its subdomains at a domain boundary,
+ *    which DNR expresses as `||example.com^`.
+ *  - Anything carrying a scheme or path (`https://…`, `/api/*`) or an explicit
+ *    `*` is passed through unchanged: DNR's `urlFilter` already treats `*` as a
+ *    wildcard, so what the user typed matches what they meant.
+ */
+export function friendlyUrlFilter(pattern: string): string {
+  const p = pattern.trim();
+  if (p === '') return p;
+  if (p.includes('://') || p.includes('/')) return p;
+  const host = p.replace(/^\*\./, '');
+  if (host.includes('*')) return p;
+  return `||${host}^`;
+}
+
 function patternCondition(filter: UrlFilter): Browser.declarativeNetRequest.RuleCondition {
   return filter.mode === 'regex'
     ? { regexFilter: filter.pattern }
-    : { urlFilter: filter.pattern };
+    : { urlFilter: friendlyUrlFilter(filter.pattern) };
 }
 
 function buildCondition(profile: Profile): Browser.declarativeNetRequest.RuleCondition {

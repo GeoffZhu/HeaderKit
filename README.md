@@ -42,7 +42,9 @@ no telemetry.
   - Redirects support a static whole-URL target and regex capture-group
     substitution.
 - **Filters** — limit which requests a profile affects by:
-  - **URL** — wildcard or regex, as include or exclude rules.
+  - **URL** — enter a domain (subdomains included) or a URL with `*` wildcards;
+    a regex mode is available for advanced matching. Usable as include or
+    exclude rules.
   - **Tab** — lock a profile to a specific open tab.
   - **Window** — lock a profile to a specific browser window.
   - **Resource type** — map to `declarativeNetRequest` resource types.

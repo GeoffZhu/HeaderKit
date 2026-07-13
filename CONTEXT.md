@@ -29,11 +29,14 @@ enabled or disabled on its own without disabling its Profile.
 
 ### Filter
 A Profile-level constraint that limits which requests its Rules apply to — by
-URL pattern, resource type, or browser tab. A URL Filter can be written as a
-**wildcard** pattern or a **regex**, and can be an **include** filter (only
-matching requests are affected) or an **exclude** filter (matching requests are
-skipped). Matching capability is bounded by what DNR's `urlFilter`/`regexFilter`
-can express.
+URL pattern, resource type, or browser tab. A URL Filter is written in a
+**wildcard** form by default — a bare domain (matched together with its
+subdomains) or a URL containing `*` globs — which the compiler bridges to DNR's
+`urlFilter` syntax (see `friendlyUrlFilter` in `compile.ts`); a **regex** form is
+the advanced escape hatch that passes a raw pattern to DNR's `regexFilter`. A
+filter can be an **include** filter (only matching requests are affected) or an
+**exclude** filter (matching requests are skipped). Matching capability is
+bounded by what DNR's `urlFilter`/`regexFilter` can express.
 
 ### Tab Filter
 A Filter that locks a Profile to a specific open tab instance ("apply only on
