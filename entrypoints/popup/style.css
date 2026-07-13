@@ -231,14 +231,19 @@
   text-rendering: optimizeLegibility;
 }
 
+html {
+  height: 600px;
+}
+
 body {
   width: 760px;
-  min-height: 520px;
+  height: 600px;
   margin: 0;
+  overflow: hidden;
 }
 
 #root {
-  min-height: 520px;
+  height: 100%;
 }
 
 ::selection {
