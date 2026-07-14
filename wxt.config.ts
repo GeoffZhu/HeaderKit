@@ -8,7 +8,8 @@ export default defineConfig({
   }),
   manifest: {
     name: 'HeaderKit',
-    description: 'Inspect and prepare HTTP header workflows from the browser.',
+    description:
+      'Modify browser request and response headers, cookies, and redirects with flexible filters and agent-friendly automation.',
     permissions: ['storage', 'declarativeNetRequest', 'tabs'],
     host_permissions: ['<all_urls>'],
     action: {
