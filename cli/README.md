@@ -3,14 +3,8 @@
 <p><a href="./README.zh-CN.md">简体中文</a></p>
 
 A full-featured command-line client for the [HeaderKit](../) browser extension.
-It lets you create, read, and modify Profiles from a terminal by pairing with a
-running extension over a local WebSocket — HeaderKit's **Agent Mode**
-(see [ADR-0006](../docs/adr/0006-cli-agent-mode.md)).
-
-Because a browser extension cannot accept inbound connections, the CLI runs a
-local WebSocket server and the extension connects **out** to it — but only while
-you have explicitly enabled Agent Mode. Nothing external can reach HeaderKit
-otherwise.
+It connects to a running extension so you — or an agent — can create, read, and
+modify HeaderKit's profiles from a terminal.
 
 ## Install
 
@@ -25,8 +19,7 @@ npx headerkit
 1. Start the CLI:
 
 ```bash
-headerkit                 # listens on ws://127.0.0.1:10632
-headerkit --port 9000     # custom port (match it in the extension)
+headerkit                 # start the CLI and wait for the extension to pair
 headerkit --help          # print the full command reference and exit
 headerkit --json          # machine mode for agents (see below)
 ```
@@ -85,10 +78,11 @@ the stream line-by-line:
   `profile create`/`rule add` put the new id in `result`; `profile list` returns
   a JSON array (not the `●/○` text lines); most edits return `result: null`.
 - Pairing state arrives as events:
-  `{"event":"listening","port":10632,"paired":false}`, then `{"event":"paired"}`
-  once the user clicks **Connect CLI** (and `{"event":"unpaired"}` /
-  `{"event":"waiting_for_pairing"}` otherwise). Wait for `paired` before sending
-  commands, or you'll get `{"ok":false,"error":"Not paired yet …"}`.
+  `{"event":"listening","paired":false,"message":"Open the HeaderKit extension popup and click \"Connect CLI\" to pair."}`,
+  then `{"event":"paired"}` once the user clicks **Connect CLI**. The `unpaired`
+  and `waiting_for_pairing` events carry the same actionable `message`. Wait for
+  `paired` before sending commands, or you'll get
+  `{"ok":false,"error":"Not paired yet …"}`.
 
 Changes take effect immediately: the CLI writes through the extension into
 `chrome.storage.local`, which reconciles the `declarativeNetRequest` rules just

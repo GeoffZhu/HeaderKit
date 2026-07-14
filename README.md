@@ -20,9 +20,11 @@
 
 ---
 
-HeaderKit is a lightweight, privacy-friendly alternative to ModHeader. It lets you
-set, append, and remove request/response headers, edit cookies, and redirect
-requests — all scoped by flexible URL, tab, window, and resource-type filters.
+HeaderKit is a lightweight, privacy-friendly alternative to ModHeader. It lets
+you configure browser request headers with flexible filters. The companion
+[HeaderKit CLI](https://www.npmjs.com/package/headerkit) enables agents to
+adjust the extension's configuration and control browser requests.
+
 Everything runs locally in your browser; there are no accounts, no servers, and
 no telemetry.
 
@@ -50,11 +52,14 @@ no telemetry.
   - **Resource type** — map to `declarativeNetRequest` resource types.
 - **Three-level switches** — a global pause, per-profile toggles, and per-rule
   toggles. A rule is only compiled when all three are enabled.
-- **Import / export** — export/import HeaderKit's native JSON format, and import
-- **Toolbar feedback** — a global pause switch plus a badge showing the number of
-  active rules.
+- **Import / export** — export and import HeaderKit's native JSON format, and
+  import profiles from ModHeader.
+- **Toolbar feedback** — a badge showing the number of active rules.
 - **One shared UI** — the same React interface as a toolbar popup or a full
   browser tab ("Open in Tab").
+- **Agent-friendly automation** — let coding agents inspect and update browser
+  header profiles through the [HeaderKit CLI](./cli/README.md). Its JSON-lines
+  machine mode pairs with the extension over a local WebSocket (Agent Mode).
 
 ## Browser support
 
@@ -67,6 +72,20 @@ no telemetry.
 
 Install HeaderKit directly from the
 [Chrome Web Store](https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb).
+
+## Connect an agent with the CLI
+
+HeaderKit provides a machine-readable CLI so an agent can configure request
+headers, response headers, cookies, redirects, and filters in your browser:
+
+```bash
+npx headerkit --json
+```
+
+Then open the extension popup and click **Connect CLI**. Once the CLI emits
+`{"event":"paired"}`, the agent can send commands over stdin and consume one
+JSON response per stdout line. See the [CLI guide](./cli/README.md) for setup,
+commands, and the pairing protocol.
 
 ## Development
 
@@ -149,8 +168,6 @@ Issues and pull requests are welcome. Before opening a PR:
 
 1. Run `npm test` and `npm run compile` to make sure tests and types pass.
 2. Follow the conventions in [`AGENTS.md`](./AGENTS.md).
-3. If your change involves an architectural decision, add an ADR under
-   `docs/adr/`.
 
 ## License
 

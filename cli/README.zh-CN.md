@@ -2,13 +2,8 @@
 
 <p><a href="./README.md">English</a></p>
 
-[HeaderKit](../README.zh-CN.md) 浏览器扩展的功能完整的命令行客户端。它通过本地
-WebSocket 与运行中的扩展配对，让你可以在终端里创建、读取和修改 Profile——也就是
-HeaderKit 的 **Agent 模式**（见 [ADR-0006](../docs/adr/0006-cli-agent-mode.md)）。
-
-由于浏览器扩展无法接受入站连接，CLI 会启动一个本地 WebSocket 服务，由扩展主动
-**向外**连接它——而且只有在你显式开启 Agent 模式时才会连接。除此之外，任何外部程序
-都无法访问 HeaderKit。
+[HeaderKit](../README.zh-CN.md) 浏览器扩展的功能完整的命令行客户端。它连接运行中的扩展，让你或Agent在终端里创建、读取和修改 
+HeaderKit 的配置。
 
 ## 安装
 
@@ -23,8 +18,7 @@ npx headerkit
 1. 启动 CLI：
 
 ```bash
-headerkit                 # 监听 ws://127.0.0.1:10632
-headerkit --port 9000     # 自定义端口（需在扩展中保持一致）
+headerkit                 # 启动 CLI，等待扩展配对
 headerkit --help          # 打印完整命令参考并退出
 headerkit --json          # 面向 agent 的机器模式（见下文）
 ```
@@ -81,10 +75,10 @@ ID（`profile-xxxx` / `rule-xxxx`）来自 `profile list` / `profile create` /
   `profile create` / `rule add` 会把新 id 放在 `result` 中；`profile list` 返回一个
   JSON 数组（而不是 `●/○` 文本行）；大多数编辑操作返回 `result: null`。
 - 配对状态以事件形式到达：
-  `{"event":"listening","port":10632,"paired":false}`，然后在用户点击 **Connect CLI**
-  后变为 `{"event":"paired"}`（否则为 `{"event":"unpaired"}` /
-  `{"event":"waiting_for_pairing"}`）。在发送命令前请先等待 `paired`，否则会收到
-  `{"ok":false,"error":"Not paired yet …"}`。
+  `{"event":"listening","paired":false,"message":"Open the HeaderKit extension popup and click \"Connect CLI\" to pair."}`，
+  然后在用户点击 **Connect CLI** 后变为 `{"event":"paired"}`。`unpaired` 和
+  `waiting_for_pairing` 事件也会携带同样的可操作 `message`。在发送命令前请先等待
+  `paired`，否则会收到 `{"ok":false,"error":"Not paired yet …"}`。
 
 改动会立即生效：CLI 通过扩展写入 `chrome.storage.local`，随后会像你在界面里编辑一样
 重新协调（reconcile）`declarativeNetRequest` 规则。

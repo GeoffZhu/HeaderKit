@@ -13,6 +13,8 @@ import type {
 
 const DEFAULT_PORT = 10632;
 const REQUEST_TIMEOUT_MS = 10_000;
+const PAIRING_INSTRUCTION =
+  'Open the HeaderKit extension popup and click "Connect CLI" to pair.';
 
 interface Options {
   port: number;
@@ -46,7 +48,7 @@ class Bridge {
       if (this.socket === socket) {
         this.socket = null;
         human('✗ Extension disconnected. Click "Connect CLI" in the HeaderKit popup to re-pair.');
-        emit({ event: 'unpaired' });
+        emit({ event: 'unpaired', message: PAIRING_INSTRUCTION });
       }
     });
   }
@@ -116,7 +118,12 @@ function startServer(opts: Options, bridge: Bridge): void {
     human('│  Commands do nothing until paired. Type "status" to check.             │');
     human('└────────────────────────────────────────────────────────────────────────┘');
     human('Then type one command per line. "help" for commands, "exit" to quit.');
-    emit({ event: 'listening', port: opts.port, paired: false });
+    emit({
+      event: 'listening',
+      port: opts.port,
+      paired: false,
+      message: PAIRING_INSTRUCTION,
+    });
   });
   server.on('error', (err) => {
     human(`Server error: ${err.message}`);
@@ -131,7 +138,7 @@ function startPairingReminder(bridge: Bridge, port: number): void {
   const timer = setInterval(() => {
     if (!bridge.connected) {
       human(`⏳ Still waiting to pair — click "Connect CLI" in the HeaderKit extension popup (server: ws://127.0.0.1:${port}).`);
-      emit({ event: 'waiting_for_pairing', port });
+      emit({ event: 'waiting_for_pairing', port, message: PAIRING_INSTRUCTION });
     }
   }, 15_000);
   // Don't let the reminder keep the process alive on its own.

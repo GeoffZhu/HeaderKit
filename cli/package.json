@@ -4,6 +4,11 @@
   "description": "Full-featured command-line client for the HeaderKit browser extension (Agent Mode).",
   "license": "MIT",
   "author": "GeoffZhu <geoffzhu1992@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeoffZhu/HeaderKit.git",
+    "directory": "cli"
+  },
   "type": "module",
   "bin": {
     "headerkit": "dist/index.js"

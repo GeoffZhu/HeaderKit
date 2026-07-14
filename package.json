@@ -6,6 +6,10 @@
   "description": "A WXT browser extension for working with HTTP headers.",
   "license": "MIT",
   "author": "GeoffZhu <geoffzhu1992@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeoffZhu/HeaderKit.git"
+  },
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
