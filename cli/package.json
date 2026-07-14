@@ -1,6 +1,6 @@
 {
   "name": "headerkit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Full-featured command-line client for the HeaderKit browser extension (Agent Mode).",
   "license": "MIT",
   "author": "GeoffZhu <geoffzhu1992@gmail.com>",
