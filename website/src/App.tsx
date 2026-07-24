@@ -7,6 +7,7 @@ const STORE_URL =
 const GITHUB_URL = "https://github.com/GeoffZhu/HeaderKit";
 const CLI_URL = "https://www.npmjs.com/package/headerkit";
 const ASSET = import.meta.env.BASE_URL;
+const asset = (file: string) => `${ASSET}${file}?v=20260724`;
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -23,7 +24,7 @@ const CheckIcon = () => (
 const HeaderKitLogo = ({ className = "" }: { className?: string }) => (
   <img
     className={`headerkit-logo ${className}`}
-    src={`${ASSET}headerkit-logo.png`}
+    src={asset("headerkit-logo.png")}
     alt=""
     aria-hidden="true"
   />
@@ -213,7 +214,7 @@ export default function Home() {
               <span className="shot-live"><i /> 1 rule active</span>
             </div>
             <img
-              src={`${ASSET}headerkit-screenshot.jpg`}
+              src={asset("headerkit-screenshot.jpg")}
               alt="HeaderKit interface showing a request-header rule and the add-card menu"
             />
           </div>
@@ -279,7 +280,7 @@ export default function Home() {
         </div>
         <div className="interface-shot">
           <img
-            src={`${ASSET}headerkit-demo.png`}
+            src={asset("headerkit-demo.png")}
             alt="HeaderKit profile editor with the add-card menu open"
           />
         </div>
@@ -303,14 +304,14 @@ export default function Home() {
         <div className="agent-product-demo">
           <figure className="agent-shot agent-shot--entry">
             <img
-              src={`${ASSET}headerkit-cli-entry.png`}
+              src={asset("headerkit-cli-entry.png")}
               alt="HeaderKit profile editor showing the Connect CLI action"
             />
             <figcaption><span>01</span><strong>Connect from HeaderKit</strong></figcaption>
           </figure>
           <figure className="agent-shot agent-shot--pairing">
             <img
-              src={`${ASSET}headerkit-cli-connect.png`}
+              src={asset("headerkit-cli-connect.png")}
               alt="HeaderKit waiting for a local CLI connection"
             />
             <figcaption><span>02</span><strong>Pair over localhost</strong></figcaption>
