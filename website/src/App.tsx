@@ -7,7 +7,7 @@ const STORE_URL =
 const GITHUB_URL = "https://github.com/GeoffZhu/HeaderKit";
 const CLI_URL = "https://www.npmjs.com/package/headerkit";
 const ASSET = import.meta.env.BASE_URL;
-const asset = (file: string) => `${ASSET}${file}?v=20260724`;
+const asset = (file: string) => `${ASSET}${file}?v=20260724b`;
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -214,7 +214,7 @@ export default function Home() {
               <span className="shot-live"><i /> 1 rule active</span>
             </div>
             <img
-              src={asset("headerkit-screenshot.jpg")}
+              src={asset("headerkit-screenshot.png")}
               alt="HeaderKit interface showing a request-header rule and the add-card menu"
             />
           </div>
