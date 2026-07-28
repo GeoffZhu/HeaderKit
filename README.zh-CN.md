@@ -13,6 +13,8 @@
 
   <p>
     <a href="https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb">从 Chrome Web Store 安装</a>
+    ·
+    <a href="https://microsoftedge.microsoft.com/addons/detail/headerkit/logfapapbihbodlicmfameccjmlbnghf">从 Microsoft Edge 扩展商店安装</a>
   </p>
 
   <p><a href="./README.md">English</a></p>
@@ -64,6 +66,7 @@ HeaderKit 是一个轻量、注重隐私的 ModHeader 替代品。它可以设�
 ## 安装
 
 可直接从 [Chrome Web Store](https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb)
+或 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/headerkit/logfapapbihbodlicmfameccjmlbnghf)
 安装 HeaderKit。
 
 ## 通过 CLI 连接 Agent

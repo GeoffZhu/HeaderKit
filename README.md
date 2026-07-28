@@ -13,6 +13,8 @@
 
   <p>
     <a href="https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb">Install from Chrome Web Store</a>
+    ·
+    <a href="https://microsoftedge.microsoft.com/addons/detail/headerkit/logfapapbihbodlicmfameccjmlbnghf">Install from Microsoft Edge Add-ons</a>
   </p>
 
   <p><a href="./README.zh-CN.md">简体中文</a></p>
@@ -71,7 +73,8 @@ no telemetry.
 ## Installation
 
 Install HeaderKit directly from the
-[Chrome Web Store](https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb).
+[Chrome Web Store](https://chromewebstore.google.com/detail/headerkit/mhnehchffjhnjjkbpfdgdnphkepcgdkb)
+or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/headerkit/logfapapbihbodlicmfameccjmlbnghf).
 
 ## Connect an agent with the CLI
 
