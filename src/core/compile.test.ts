@@ -147,6 +147,53 @@ describe('compile', () => {
     expect(dnrRules[0].condition.urlFilter).toBeUndefined();
   });
 
+  it('emits one modifyHeaders rule per include URL filter so disjoint hosts all match', () => {
+    const profile = makeProfile({
+      rules: [makeRule({ id: 'r1', header: 'X-USE-PPE', value: '1' })],
+      urlFilters: [
+        { mode: 'regex', direction: 'include', pattern: 'www.tiktok.com/' },
+        { mode: 'regex', direction: 'include', pattern: 'livecenter.tiktok.com/' },
+        { mode: 'regex', direction: 'include', pattern: 'webcast.tiktok.com/' },
+      ],
+    });
+
+    const dnrRules = compile([profile], false);
+
+    expect(dnrRules).toHaveLength(3);
+    expect(dnrRules.map((r) => r.condition.regexFilter)).toEqual([
+      'www.tiktok.com/',
+      'livecenter.tiktok.com/',
+      'webcast.tiktok.com/',
+    ]);
+    for (const rule of dnrRules) {
+      expect(rule.action).toEqual({
+        type: 'modifyHeaders',
+        requestHeaders: [{ header: 'X-USE-PPE', operation: 'set', value: '1' }],
+      });
+    }
+    expect(new Set(dnrRules.map((r) => r.id)).size).toBe(3);
+  });
+
+  it('keeps exclude allow rules alongside every include copy of a header rule', () => {
+    const profile = makeProfile({
+      rules: [makeRule({ id: 'r1' })],
+      urlFilters: [
+        { mode: 'wildcard', direction: 'include', pattern: 'www.example.com' },
+        { mode: 'wildcard', direction: 'include', pattern: 'api.example.com' },
+        { mode: 'wildcard', direction: 'exclude', pattern: '*://*.ads.com/*' },
+      ],
+    });
+
+    const dnrRules = compile([profile], false);
+    const modify = dnrRules.filter((r) => r.action.type === 'modifyHeaders');
+    const allow = dnrRules.filter((r) => r.action.type === 'allow');
+
+    expect(modify.map((r) => r.condition.urlFilter)).toEqual(['||www.example.com^', '||api.example.com^']);
+    expect(allow).toHaveLength(1);
+    expect(allow[0].condition.urlFilter).toBe('*://*.ads.com/*');
+    expect(new Set(dnrRules.map((r) => r.id)).size).toBe(dnrRules.length);
+  });
+
   it('maps an include resource-type filter to the condition resourceTypes', () => {
     const profile = makeProfile({
       resourceTypes: { include: ['script', 'xmlhttprequest'], exclude: [] },
@@ -406,6 +453,27 @@ describe('compileSession', () => {
 
     expect(session[0].condition.tabIds).toEqual([7]);
     expect(session[0].condition.urlFilter).toBe('*://*.example.com/*');
+  });
+
+  it('emits one session rule per include URL filter, each carrying the same tabIds', () => {
+    const profile = makeProfile({
+      id: 'p1',
+      tabFilter: { tabId: 7 },
+      urlFilters: [
+        { mode: 'wildcard', direction: 'include', pattern: 'www.example.com' },
+        { mode: 'wildcard', direction: 'include', pattern: 'api.example.com' },
+      ],
+    });
+
+    const session = compileSession([profile]);
+
+    expect(session).toHaveLength(2);
+    expect(session.map((r) => r.condition.urlFilter)).toEqual([
+      '||www.example.com^',
+      '||api.example.com^',
+    ]);
+    expect(session.every((r) => r.condition.tabIds?.[0] === 7)).toBe(true);
+    expect(new Set(session.map((r) => r.id)).size).toBe(2);
   });
 
   it('omits disabled tab-filtered profiles', () => {

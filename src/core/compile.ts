@@ -45,17 +45,7 @@ export function compile(profiles: Profile[], globalPaused: boolean): DNRRule[] {
       // (ADR-0004, ADR-0005).
       continue;
     }
-    for (const rule of profile.rules) {
-      if (!rule.enabled || !isCompleteRule(rule)) {
-        continue;
-      }
-      rules.push({
-        id: ruleId(profile.id, rule.id),
-        priority: MODIFY_PRIORITY,
-        action: ruleAction(rule),
-        condition: buildCondition(profile),
-      });
-    }
+    rules.push(...compileModifyRules(profile, (rid, includeKey) => ruleId(profile.id, rid, includeKey)));
 
     // An exclude URL filter carves an exception out of the whole Profile: a
     // higher-priority allow rule suppresses this Profile's header edits on
@@ -94,20 +84,43 @@ export function compileSession(profiles: Profile[]): DNRRule[] {
     if (tabIds.length === 0) {
       continue;
     }
-    for (const rule of profile.rules) {
-      if (!rule.enabled || !isCompleteRule(rule)) {
-        continue;
-      }
-      rules.push({
-        id: sessionRuleId(profile.id, rule.id),
-        priority: MODIFY_PRIORITY,
-        action: ruleAction(rule),
-        condition: { ...buildCondition(profile), tabIds },
-      });
-    }
+    rules.push(
+      ...compileModifyRules(
+        profile,
+        (rid, includeKey) => sessionRuleId(profile.id, rid, includeKey),
+        { tabIds },
+      ),
+    );
   }
 
   return rules;
+}
+
+/**
+ * Number of user-authored rules currently in effect. Multiple include URL
+ * filters expand into extra DNR rules, and exclude filters synthesise `allow`
+ * rules — neither of those projection details is counted here (the toolbar
+ * badge shows this number).
+ */
+export function countActiveRules(profiles: Profile[], globalPaused: boolean): number {
+  if (globalPaused) {
+    return 0;
+  }
+  let count = 0;
+  for (const profile of profiles) {
+    if (!profile.enabled) {
+      continue;
+    }
+    if ((profile.tabFilter || profile.windowFilter) && sessionTabIds(profile).length === 0) {
+      continue;
+    }
+    for (const rule of profile.rules) {
+      if (rule.enabled && isCompleteRule(rule)) {
+        count++;
+      }
+    }
+  }
+  return count;
 }
 
 /** The tab ids a profile's session rules should match, or an empty array if the
@@ -187,8 +200,10 @@ function resolveHeader(rule: HeaderRule | CookieRule): { field: HeaderField; hea
  * so reconcile diffs stay minimal (ADR-0001). We derive them deterministically
  * from the profile+rule identity via an FNV-1a hash into DNR's valid range.
  */
-function ruleId(profileId: string, ruleId: string): number {
-  return hashId(`mod\u0000${profileId}\u0000${ruleId}`);
+function ruleId(profileId: string, ruleId: string, includeKey?: string): number {
+  return includeKey
+    ? hashId(`mod\u0000${profileId}\u0000${ruleId}\u0000${includeKey}`)
+    : hashId(`mod\u0000${profileId}\u0000${ruleId}`);
 }
 
 /** Allow-rule IDs live in a separate namespace so they never collide with
@@ -199,8 +214,10 @@ function allowRuleId(profileId: string, pattern: string): number {
 
 /** Session rule IDs live in their own namespace, disjoint from dynamic rule
  * IDs, so the two rulesets never collide (ADR-0004). */
-function sessionRuleId(profileId: string, ruleId: string): number {
-  return hashId(`session\u0000${profileId}\u0000${ruleId}`);
+function sessionRuleId(profileId: string, ruleId: string, includeKey?: string): number {
+  return includeKey
+    ? hashId(`session\u0000${profileId}\u0000${ruleId}\u0000${includeKey}`)
+    : hashId(`session\u0000${profileId}\u0000${ruleId}`);
 }
 
 function hashId(key: string): number {
@@ -239,11 +256,55 @@ function patternCondition(filter: UrlFilter): Browser.declarativeNetRequest.Rule
     : { urlFilter: friendlyUrlFilter(filter.pattern) };
 }
 
-function buildCondition(profile: Profile): Browser.declarativeNetRequest.RuleCondition {
-  // Ignore include filters with an empty pattern — an empty urlFilter/regexFilter
-  // is rejected by DNR, so fall back to matching all urls.
-  const include = profile.urlFilters.find((f) => f.direction === 'include' && f.pattern !== '');
+function includeFilters(profile: Profile): UrlFilter[] {
+  return profile.urlFilters.filter((f) => f.direction === 'include' && f.pattern !== '');
+}
 
+/**
+ * One DNR `RuleCondition` can carry only a single `urlFilter`/`regexFilter`, so
+ * each include URL filter becomes its own modifyHeaders rule (OR semantics).
+ * A profile with no includes still compiles to one catch-all condition.
+ */
+function compileModifyRules(
+  profile: Profile,
+  idFor: (ruleId: string, includeKey: string | undefined) => number,
+  extraCondition?: Pick<Browser.declarativeNetRequest.RuleCondition, 'tabIds'>,
+): DNRRule[] {
+  const includes = includeFilters(profile);
+  const variants: Array<{ filter: UrlFilter | undefined; key: string | undefined }> =
+    includes.length === 0
+      ? [{ filter: undefined, key: undefined }]
+      : includes.map((filter, index) => ({
+          filter,
+          // A single include keeps the historical id (profile+rule only) so
+          // reconcile diffs stay empty for the common case (ADR-0001).
+          key:
+            includes.length === 1 ? undefined : `${index}\u0000${filter.mode}\u0000${filter.pattern}`,
+        }));
+
+  const rules: DNRRule[] = [];
+  for (const rule of profile.rules) {
+    if (!rule.enabled || !isCompleteRule(rule)) {
+      continue;
+    }
+    for (const { filter, key } of variants) {
+      rules.push({
+        id: idFor(rule.id, key),
+        priority: MODIFY_PRIORITY,
+        action: ruleAction(rule),
+        condition: { ...buildCondition(profile, filter), ...extraCondition },
+      });
+    }
+  }
+  return rules;
+}
+
+function buildCondition(
+  profile: Profile,
+  include?: UrlFilter,
+): Browser.declarativeNetRequest.RuleCondition {
+  // No include (or only empty-pattern includes) → match all urls. An empty
+  // urlFilter/regexFilter is rejected by DNR, so we never pass `''` through.
   const condition: Browser.declarativeNetRequest.RuleCondition = include
     ? patternCondition(include)
     : { urlFilter: '*' };

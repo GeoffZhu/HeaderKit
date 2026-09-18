@@ -10,7 +10,6 @@ import {
   Pause,
   Play,
   Plus,
-  Power,
   Regex,
   RefreshCw,
   AppWindow,
@@ -44,8 +43,6 @@ interface ProfilePaneProps {
   onRemove: () => void;
   onBindTab: () => void;
   onBindWindow: () => void;
-  globalPaused: boolean;
-  onTogglePause: () => void;
 }
 
 const smallSelect =
@@ -80,8 +77,6 @@ export function ProfilePane({
   onRemove,
   onBindTab,
   onBindWindow,
-  globalPaused,
-  onTogglePause,
 }: ProfilePaneProps) {
   const edit = (fn: (list: Profile[]) => Profile[]) => onChange(fn([profile])[0]);
   const setRule = (id: string, next: Rule) => edit((l) => updateRule(l, profile.id, id, () => next));
@@ -134,17 +129,11 @@ export function ProfilePane({
             }
             onClick={() => onChange({ ...profile, enabled: !profile.enabled })}
           >
-            <Power size={16} className={profile.enabled ? 'text-white' : 'text-white/45'} />
-          </ToolbarButton>
-          <ToolbarButton
-            label={
-              globalPaused
-                ? 'Resume HeaderKit — re-enable all profiles at once'
-                : 'Pause HeaderKit — suspend every profile at once'
-            }
-            onClick={onTogglePause}
-          >
-            {globalPaused ? <Play size={16} /> : <Pause size={16} />}
+            {profile.enabled ? (
+              <Pause size={16} />
+            ) : (
+              <Play size={16} className="text-white/45" />
+            )}
           </ToolbarButton>
           <ToolbarButton label="Delete this profile and all its rules" onClick={onRemove}>
             <Trash2 size={15} />
@@ -548,7 +537,8 @@ function UrlFilters({
         );
       })}
       <p className="px-1 pt-0.5 text-[12px] leading-snug text-text-tertiary">
-        Enter a domain (subdomains included) or a URL with <code className="font-mono">*</code> wildcards. Toggle{' '}
+        Enter a domain (subdomains included) or a URL with <code className="font-mono">*</code> wildcards.
+        Multiple Include rows match if any of them match. Toggle{' '}
         <Regex size={12} className="inline align-[-2px]" /> for a regular expression.
       </p>
       <AddRow

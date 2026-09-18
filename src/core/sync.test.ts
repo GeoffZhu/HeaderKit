@@ -99,4 +99,19 @@ describe('sync', () => {
 
     expect(count).toBe(1);
   });
+
+  it('counts one user-facing rule even when multiple include filters expand it', async () => {
+    await saveProfiles([
+      makeProfile({
+        urlFilters: [
+          { mode: 'regex', direction: 'include', pattern: 'www.tiktok.com/' },
+          { mode: 'regex', direction: 'include', pattern: 'webcast.tiktok.com/' },
+        ],
+      }),
+    ]);
+
+    const count = await sync(makeGateway());
+
+    expect(count).toBe(1);
+  });
 });

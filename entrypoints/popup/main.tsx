@@ -7,6 +7,7 @@ import {
   Download,
   Loader2,
   Plus,
+  Power,
   Terminal,
   Upload,
   X,
@@ -92,40 +93,48 @@ function App() {
   return (
     <div className="flex h-full min-h-[520px] bg-bg-canvas">
       {/* Left rail */}
-      <nav className="flex w-12 shrink-0 flex-col items-center gap-2 border-r border-border-default bg-bg-surface py-2.5">
-        <img src="/icon/48.png" alt="HeaderKit" className="mb-0.5 h-7 w-7 rounded-lg shadow-sm" />
-        <div className="h-px w-6 bg-border-subtle" />
-        {profiles.map((profile, index) => {
-          const active = profile.id === selectedId;
-          const live = profile.enabled && !globalPaused;
-          return (
-            <button
-              key={profile.id}
-              type="button"
-              title={profile.name}
-              onClick={() => setSelectedId(profile.id)}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-lg text-[13px] font-bold text-white transition ${
-                active ? 'scale-105 shadow-md ring-2 ring-brand-primary ring-offset-2 ring-offset-[var(--color-bg-surface)]' : 'opacity-85 hover:opacity-100'
-              }`}
-              style={{ backgroundColor: profile.color }}
-            >
-              {index + 1}
-              <span
-                className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ${
-                  live ? 'bg-[#16c060] shadow-[0_0_0_1px_#16c060]' : 'bg-[var(--color-text-disabled)]'
+      <nav className="flex w-14 shrink-0 flex-col items-center border-r border-border-default bg-bg-surface py-2.5">
+        <img src="/icon/48.png" alt="HeaderKit" className="mb-2 h-7 w-7 rounded-lg shadow-sm" />
+        <div className="mb-2 h-px w-6 bg-border-subtle" />
+        <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 overflow-y-auto px-2 py-1.5">
+          {profiles.map((profile, index) => {
+            const active = profile.id === selectedId;
+            const live = profile.enabled && !globalPaused;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                title={profile.name}
+                onClick={() => setSelectedId(profile.id)}
+                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[13px] font-bold text-white transition ${
+                  active
+                    ? 'shadow-md ring-2 ring-brand-primary ring-offset-2 ring-offset-[var(--color-bg-surface)]'
+                    : 'opacity-85 hover:opacity-100'
                 }`}
-              />
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={handleAddProfile}
-          title="Add profile"
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-dashed border-border-strong text-text-tertiary transition hover:border-brand-primary hover:text-brand-primary"
-        >
-          <Plus size={16} />
-        </button>
+                style={{ backgroundColor: profile.color }}
+              >
+                {index + 1}
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ${
+                    live ? 'bg-[#16c060] shadow-[0_0_0_1px_#16c060]' : 'bg-[var(--color-text-disabled)]'
+                  }`}
+                />
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={handleAddProfile}
+            title="Add profile"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-dashed border-border-strong text-text-tertiary transition hover:border-brand-primary hover:text-brand-primary"
+          >
+            <Plus size={16} />
+          </button>
+        </div>
+        <div className="mt-2 flex shrink-0 flex-col items-center gap-2">
+          <div className="h-px w-6 bg-border-subtle" />
+          <GlobalPauseButton paused={globalPaused} onToggle={() => commitPause(!globalPaused)} />
+        </div>
       </nav>
 
       {/* Main pane */}
@@ -140,8 +149,6 @@ function App() {
               onRemove={() => commitProfiles(removeProfile(profiles, selected.id))}
               onBindTab={() => void bindTab(selected)}
               onBindWindow={() => void bindWindow(selected)}
-              globalPaused={globalPaused}
-              onTogglePause={() => commitPause(!globalPaused)}
             />
           ) : (
             <div className="grid h-full place-items-center p-10 text-center">
@@ -342,6 +349,36 @@ function AgentHint({ connected, onClose }: { connected: boolean; onClose: () => 
           Install &amp; docs on GitHub
         </a>
       </div>
+    </div>
+  );
+}
+
+function GlobalPauseButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
+  const label = paused
+    ? 'Resume HeaderKit — re-enable all profiles at once'
+    : 'Pause HeaderKit — suspend every profile at once';
+
+  return (
+    <div className="group/tt relative flex">
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={paused}
+        onClick={onToggle}
+        className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
+          paused
+            ? 'bg-[var(--color-status-warning-bg)] text-[var(--color-status-warning-icon)] ring-1 ring-[var(--color-status-warning-border)]'
+            : 'text-text-tertiary hover:bg-bg-section hover:text-text-primary'
+        }`}
+      >
+        <Power size={16} className={paused ? 'opacity-40' : undefined} />
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute bottom-0 left-full z-20 ml-2 w-max max-w-[220px] rounded-md bg-bg-inverse px-2.5 py-1.5 text-left text-xs font-medium leading-snug text-text-inverse opacity-0 shadow-lg transition-opacity duration-100 group-hover/tt:opacity-100 group-focus-within/tt:opacity-100"
+      >
+        {label}
+      </span>
     </div>
   );
 }
